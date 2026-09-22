@@ -114,6 +114,7 @@ git clean -fdx
 #git apply "${LOCAL_PATH}/config_opus.patch"
 cat "${LOCAL_PATH}/config_opus.patch" | patch -p 1
 cat "${LOCAL_PATH}/atempo.patch" | patch -p 1
+cat "${LOCAL_PATH}/sofalizer.patch" | patch -p 1
 
 OS=$(uname -s | tr '[:upper:]' '[:lower:]')
 CROSS_DIR=$NDK_PATH/toolchains/llvm/prebuilt/${OS}-x86_64
