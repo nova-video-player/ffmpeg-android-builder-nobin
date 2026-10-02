@@ -115,6 +115,9 @@ git clean -fdx
 cat "${LOCAL_PATH}/config_opus.patch" | patch -p 1
 cat "${LOCAL_PATH}/atempo.patch" | patch -p 1
 cat "${LOCAL_PATH}/sofalizer.patch" | patch -p 1
+# Restore pre-9 TLS defaults for all requests, including nested HLS opens.
+# Connections remain encrypted but certificates and hostnames are not verified.
+git apply "${LOCAL_PATH}/tls_verify_default.patch" || exit 1
 
 OS=$(uname -s | tr '[:upper:]' '[:lower:]')
 CROSS_DIR=$NDK_PATH/toolchains/llvm/prebuilt/${OS}-x86_64
@@ -145,4 +148,3 @@ make -j${CORES} install
 popd
 
 rm -Rf "${FFMPEG_DIR}"
-
