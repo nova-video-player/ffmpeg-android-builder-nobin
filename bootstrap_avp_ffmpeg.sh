@@ -26,6 +26,6 @@ do
     esac
   if [ ! -d dist-full-${ABI} ]
   then
-   ./build.sh -a ${ARCH} -c config_full.sh
+   ./build.sh -a ${ARCH} -c config_full.sh || exit $?
   fi
 done
