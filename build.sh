@@ -93,6 +93,24 @@ DAV1D_DIR=$($READLINK -f ../dav1d-android-builder)
 DAV1D_PREBUILT=$($READLINK -f ../prebuilt/dav1d)
 DAV1D_LIB=${DAV1D_PREBUILT}/lib/${ABI}
 
+# FFmpeg's configure compiles against <dav1d/dav1d.h>. prebuilt-dav1d only ships the .so files (and
+# vcs_version.h), and dav1d-android-builder skips cloning the dav1d sources when those .so already exist,
+# so the headers can be missing: fetch the sources (only the headers are used here) when needed.
+if [ ! -f "${DAV1D_DIR}/dav1d/include/dav1d/dav1d.h" ] && [ ! -f "${DAV1D_PREBUILT}/include/dav1d/dav1d.h" ]; then
+  DAV1D_TAG=$($SED -nE 's/.*clone .*dav1d -b ([0-9][0-9.]*).*/\1/p' "${DAV1D_DIR}/build.sh" 2>/dev/null | head -n 1)
+  DAV1D_TAG=${DAV1D_TAG:-1.5.5}
+  echo "dav1d headers not found, cloning dav1d ${DAV1D_TAG} into ${DAV1D_DIR}/dav1d"
+  for DAV1D_URL in "${DAV1D_GIT_URL:-https://code.videolan.org/videolan/dav1d}" https://github.com/videolan/dav1d.git; do
+    git -c http.sslVerify=false clone --depth 1 -b "${DAV1D_TAG}" "${DAV1D_URL}" "${DAV1D_DIR}/dav1d" && break
+    rm -rf "${DAV1D_DIR}/dav1d"
+  done
+  if [ ! -f "${DAV1D_DIR}/dav1d/include/dav1d/dav1d.h" ]; then
+    echo "ERROR: dav1d headers are missing and cloning dav1d ${DAV1D_TAG} failed" >&2
+    rm -Rf "${FFMPEG_DIR}"
+    exit 1
+  fi
+fi
+
 OPUS_DIR=$($READLINK -f ../opus-android-builder)
 OPUS_PREBUILT=$($READLINK -f ../prebuilt/opus)
 OPUS_LIB=${OPUS_PREBUILT}/lib/${ABI}
