@@ -74,13 +74,12 @@ if [ -f "${PREBUILT_DIR}/dist-${FLAVOR}-${ABI}/lib/libavcodec.so" ]; then
   exit 0
 fi
 
+FFMPEG_GIT_URL="${FFMPEG_GIT_URL:-https://github.com/FFmpeg/FFmpeg.git}"
+
 if [ ! -d ffmpeg.git ]; then
-  #git clone https://git.ffmpeg.org/ffmpeg.git ffmpeg
-  git clone https://git.ffmpeg.org/ffmpeg.git ffmpeg.git --bare --depth=1 -b n9.1
-  #git clone https://github.com/nova-video-player/FFmpeg ffmpeg.git --bare --depth=1 -b nova
-  #FIXME: cannot do depth 1 to lock commit
-  #git clone https://git.ffmpeg.org/ffmpeg.git ffmpeg.git --bare
+  git clone "${FFMPEG_GIT_URL}" ffmpeg.git --bare --depth=1 -b n9.1
 fi
+
 
 FFMPEG_BARE_PATH=$($READLINK -f ffmpeg.git)
 
